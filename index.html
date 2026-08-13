@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NCT 127 War Assistant</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:22px 0 30px}.hero{padding:10px 4px 18px}h1{font-size:28px;margin:0 0 6px}p{color:#aaa;line-height:1.45}.card{background:#18181b;border:1px solid #29292d;border-radius:20px;padding:18px;margin:12px 0}.count{text-align:center;font-size:42px;font-weight:800;letter-spacing:1px;margin:8px 0}.target{text-align:center;color:#aaa;font-size:13px}.btn{width:100%;border:0;border-radius:14px;padding:15px;margin-top:10px;font-size:16px;font-weight:750;background:#fff;color:#111}.btn.dark{background:#2a2a2f;color:#fff}.btn.war{background:#ff3b30;color:#fff}.row{display:flex;gap:10px;align-items:center;margin:12px 0}.row input[type=text]{flex:1;min-width:0;background:#111;border:1px solid #3a3a3f;color:#fff;border-radius:10px;padding:11px}.row input[type=checkbox]{width:20px;height:20px;accent-color:#fff}.label{font-weight:700}.small{font-size:12px;color:#777}.status{text-align:center;color:#9cffb0;font-weight:700}.danger{color:#ff8d87}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero"><h1>🎟️ NCT 127 War Assistant</h1><p>Asisten persiapan war tiket di HP. Tidak melakukan bypass antrean, CAPTCHA, pemilihan kursi otomatis, atau checkout otomatis.</p></section>
+
+<div class="card">
+<div class="count" id="count">--:--:--</div>
+<div class="target">20 Agustus 2026 • 14.00 WIB</div>
+<button class="btn" id="alarm">🔔 Aktifkan Alarm</button>
+</div>
+
+<div class="card">
+<div class="label">🎯 Prioritas kategori</div>
+<div class="row"><b>1</b><input id="p1" type="text" placeholder="Kategori utama"></div>
+<div class="row"><b>2</b><input id="p2" type="text" placeholder="Cadangan 1"></div>
+<div class="row"><b>3</b><input id="p3" type="text" placeholder="Cadangan 2"></div>
+</div>
+
+<div class="card">
+<div class="label">✅ Checklist</div>
+<label class="row"><input type="checkbox"> <span>Sudah login akun</span></label>
+<label class="row"><input type="checkbox"> <span>Data identitas siap</span></label>
+<label class="row"><input type="checkbox"> <span>Email & nomor HP siap</span></label>
+<label class="row"><input type="checkbox"> <span>Pembayaran siap</span></label>
+<label class="row"><input type="checkbox"> <span>Kategori sudah ditentukan</span></label>
+<label class="row"><input type="checkbox"> <span>Koneksi stabil</span></label>
+</div>
+
+<div class="card">
+<div class="label">🚀 Akses resmi</div>
+<button class="btn dark" onclick="openTicket()">Buka Dyandra Global</button>
+<button class="btn war" onclick="warMode()">🚨 MODE WAR</button>
+<p id="status" class="status">Siapkan semuanya sebelum waktu penjualan.</p>
+<p class="small">Ikuti antrean dan instruksi yang tampil di situs resmi.</p>
+</div>
+</div>
+
+<script>
+const target=new Date("2026-08-20T14:00:00+07:00").getTime();
+let alarm=false, alerted=false;
+function tick(){
+ const d=target-Date.now(), el=document.getElementById("count");
+ if(d<=0){el.textContent="WAR SEKARANG!"; if(alarm&&!alerted){alerted=true; navigator.vibrate?.([300,150,300]); alert("🚨 WAKTUNYA WAR TIKET!");} return;}
+ const h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);
+ el.textContent=[h,m,s].map((x,i)=>String(x).padStart(2,"0")).join(":");
+}
+function openTicket(){location.href="https://dyandraglobal.com/";}
+function warMode(){document.getElementById("status").textContent="🚨 MODE WAR AKTIF — ikuti antrean, pilih kategori sesuai prioritas, lalu checkout manual."; openTicket();}
+document.getElementById("alarm").onclick=()=>{alarm=true;document.getElementById("alarm").textContent="🔔 Alarm Aktif";};
+["p1","p2","p3"].forEach(id=>{const e=document.getElementById(id);e.value=localStorage[id]||"";e.oninput=()=>localStorage[id]=e.value});
+tick();setInterval(tick,1000);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
